@@ -1,37 +1,58 @@
 (() => {
-  // Theme toggle
+  // ---------- Theme toggle ----------
+  // The initial theme is set by the inline script in index.html (before first paint).
+  // This code keeps the button, browser-bar color and saved choice in sync.
 
-const themeToggle = document.getElementById("theme-toggle");
-const themeLabel = document.getElementById("theme-label");
+  const root = document.documentElement;
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const THEME_COLORS = { light: "#fbfbf9", dark: "#202522" };
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  function readSavedTheme() {
+    try {
+      const value = localStorage.getItem("site-theme");
+      return value === "dark" || value === "light" ? value : null;
+    } catch (error) {
+      return null; // storage blocked (private mode, etc.)
+    }
+  }
 
-  themeLabel.textContent =
-    theme === "dark" ? "Light" : "Dark";
+  function saveTheme(theme) {
+    try {
+      localStorage.setItem("site-theme", theme);
+    } catch (error) {
+      /* ignore: the theme still works for this visit */
+    }
+  }
 
-  themeToggle.setAttribute(
-    "aria-label",
-    theme === "dark"
-      ? "Switch to light mode"
-      : "Switch to dark mode"
-  );
+  function applyTheme(theme) {
+    root.dataset.theme = theme;
 
-  localStorage.setItem("site-theme", theme);
-}
+    const next = theme === "dark" ? "light" : "dark";
+    const label = `Switch to ${next} mode`;
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
 
-// Load saved theme, default to light
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[theme]);
+  }
 
-const savedTheme = localStorage.getItem("site-theme");
+  applyTheme(root.dataset.theme || readSavedTheme() || (darkQuery.matches ? "dark" : "light"));
 
-setTheme(savedTheme || "light");
+  themeToggle.addEventListener("click", () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    saveTheme(next);
+  });
 
-themeToggle.addEventListener("click", () => {
-  const currentTheme =
-    document.documentElement.dataset.theme;
+  // Follow the system setting live, but only if the visitor hasn't chosen a theme themselves
+  const onSystemChange = event => {
+    if (!readSavedTheme()) applyTheme(event.matches ? "dark" : "light");
+  };
+  if (darkQuery.addEventListener) darkQuery.addEventListener("change", onSystemChange);
+  else if (darkQuery.addListener) darkQuery.addListener(onSystemChange);
 
-  setTheme(currentTheme === "dark" ? "light" : "dark");
-});
+  // ---------- Site content ----------
   const sections = window.SITE_CONTENT || [];
   const nav = document.getElementById("section-links");
   const sectionView = document.getElementById("section-view");
