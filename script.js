@@ -1,4 +1,37 @@
 (() => {
+  // Theme toggle
+
+const themeToggle = document.getElementById("theme-toggle");
+const themeLabel = document.getElementById("theme-label");
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+
+  themeLabel.textContent =
+    theme === "dark" ? "Light" : "Dark";
+
+  themeToggle.setAttribute(
+    "aria-label",
+    theme === "dark"
+      ? "Switch to light mode"
+      : "Switch to dark mode"
+  );
+
+  localStorage.setItem("site-theme", theme);
+}
+
+// Load saved theme, default to light
+
+const savedTheme = localStorage.getItem("site-theme");
+
+setTheme(savedTheme || "light");
+
+themeToggle.addEventListener("click", () => {
+  const currentTheme =
+    document.documentElement.dataset.theme;
+
+  setTheme(currentTheme === "dark" ? "light" : "dark");
+});
   const sections = window.SITE_CONTENT || [];
   const nav = document.getElementById("section-links");
   const sectionView = document.getElementById("section-view");
