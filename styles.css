@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+
   --paper: #fbfbf9;
   --ink: #252a27;
   --muted: #777e78;
@@ -7,6 +8,7 @@
   --line-strong: #d5dbd4;
   --accent: #52675c;
   --accent-soft: #edf1ed;
+
   --sans: "Inter", "Helvetica Neue", Arial, sans-serif;
   --serif: "Source Serif 4", Georgia, serif;
   --ease: cubic-bezier(.2,.75,.25,1);
@@ -298,4 +300,92 @@ a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+/* Header theme toggle */
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.theme-toggle {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  padding: 7px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition:
+    background .25s ease,
+    color .25s ease,
+    border-color .25s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-soft);
+}
+
+/* Smooth theme transition */
+
+body,
+.topbar,
+.footer,
+.section-nav,
+.content-panel,
+.section-link,
+.work-item,
+.theme-toggle {
+  transition:
+    background-color .3s ease,
+    color .3s ease,
+    border-color .3s ease;
+}
+
+/* Dark palette */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #202522;
+  --ink: #e5e9e3;
+  --muted: #a0aaa1;
+  --line: #363e38;
+  --line-strong: #48534a;
+  --accent: #a5b8a8;
+  --accent-soft: #2d352f;
+}
+
+/* Dark mode hover states */
+
+[data-theme="dark"] .section-link:hover,
+[data-theme="dark"] .work-item:hover {
+  background: #2b322d;
+}
+
+[data-theme="dark"] .article-body {
+  color: #dce2dc;
+}
+
+/* Small screens */
+
+@media (max-width: 520px) {
+  .header-right {
+    gap: 10px;
+  }
+
+  .topbar-note {
+    display: none;
+  }
+}
+
+/* Respect reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .theme-toggle,
+  .section-link,
+  .work-item {
+    transition: none;
+  }
 }
